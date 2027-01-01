@@ -337,6 +337,9 @@ def process_upload(job_id: str, track_id: str, source_path: str, original_filena
             convert_to_alac.remote(source_path, destination, metadata["codec"].lower() == "alac")
         else:
             convert_lossy.remote(source_path, destination)
+        # The converter committed from another container; reload to see its file.
+        # Deliberately not reload_volume(): a failed reload should fail the job visibly.
+        volume.reload()
         stored = probe_media.remote(destination)
         raw_title = Path(original_filename).stem
         split = raw_title.split(" - ", 1)
@@ -484,7 +487,7 @@ def create_web_app() -> FastAPI:
         }
 
     @web.post("/upload", status_code=202)
-    async def upload(file: UploadFile = File(...), user: dict[str, Any] = Depends(admin_user)) -> dict[str, Any]:
+    def upload(file: UploadFile = File(...), user: dict[str, Any] = Depends(admin_user)) -> dict[str, Any]:
         suffix = Path(file.filename or "audio").suffix.lower()
         if len(suffix) > 12 or not re.match(r"^\.[a-z0-9]+$", suffix):
             raise HTTPException(400, "Unsupported filename extension")
@@ -492,7 +495,7 @@ def create_web_app() -> FastAPI:
         source_path = INCOMING_DIR / f"{track_id}{suffix}"
         size = 0
         with source_path.open("wb") as destination:
-            while chunk := await file.read(1024 * 1024):
+            while chunk := file.file.read(1024 * 1024):
                 size += len(chunk)
                 destination.write(chunk)
         if not size:
