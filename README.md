@@ -41,9 +41,9 @@ MODAL_API_URL=https://YOUR-WORKSPACE--nameless-music-plus-api.modal.run
 Then run the normal Next.js production commands:
 
 ```bash
-bun ci
-bun run build
-bun run start
+npm ci
+npm run build
+npm run start
 ```
 
 `MODAL_API_URL` is server-only. Browser sessions use an HTTP-only same-origin cookie; the Next.js proxy attaches the bearer token to Modal requests and forwards audio ranges. For direct browser-to-Modal use, configure `NAMELESS_ALLOWED_ORIGINS`; the included UI uses the secure proxy path.
