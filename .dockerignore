@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env
+.env.*
+*.log
+modal_backend
+modal_frontend.py
+.DS_Store
